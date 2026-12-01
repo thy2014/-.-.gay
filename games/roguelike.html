@@ -495,7 +495,7 @@ var cam={x:WORLD/2,y:WORLD/2};
 var shake=0,hitFlash=0;
 var RND=Math.random;
 
-var P={x:WORLD/2,y:WORLD/2,r:18,hp:120,maxHp:120,aim:-Math.PI/2,recoil:0,invul:0};
+var P={x:WORLD/2,y:WORLD/2,r:18,hp:150,maxHp:150,aim:-Math.PI/2,recoil:0,invul:0};
 var enemies=[],bullets=[],gems=[],parts=[],beams=[],orbsDraw=[];
 var bms=[],missiles=[],novas=[],bolts=[],meteors=[],mines=[];
 var fireCd=0,laserCd=0,spawnCd=1,saveT=0;
@@ -532,7 +532,7 @@ var POOL=[
 ];
 function Lv(id){return UP[id]||0;}
 
-function maxHpNow(){return Math.round((120+25*Lv("hp"))*charNow().hp);}
+function maxHpNow(){return Math.round((150+26*Lv("hp"))*charNow().hp);}
 function dmgMult(){return (1+0.22*Lv("dmg"))*charNow().dmg;}
 function intervalNow(){return 0.42/Math.pow(1.15,Lv("rate"))/charNow().rate;}
 function bulletSpeedNow(){return 470*(1+0.18*Lv("pspeed"));}
@@ -544,7 +544,7 @@ function regenNow(){return 0.5*Lv("regen");}
 function turnRate(){return 6.0*(1+0.30*Lv("turn"));}
 function pickRange(){return 90*(1+0.25*Lv("pickup"));}
 function xpMult(){return 1+0.15*Lv("xp");}
-function xpFor(l){return Math.floor(6*Math.pow(l,1.2))+4;}
+function xpFor(l){return Math.floor(4.6*Math.pow(l,1.18))+3;}
 function armorMult(){return Math.max(0.55,1-0.045*Lv("armor"));}
 
 // ================= 存档 =================
@@ -695,7 +695,8 @@ var TYPES={
 };
 function spawnOne(type,atX,atY){
   var t=TYPES[type];
-  var hpS=(1+time*0.030+level*0.055)*(endless?(1+0.55*endTier):CHAPTERS[curChapter].hpMul);
+  var chIdx=endless?Math.min(4,endTier):curChapter;
+  var hpS=(1+0.030*time*260/(260+time)+0.030*level)*(endless?(1+0.80*endTier):CHAPTERS[chIdx].hpMul);
   var ex,ey;
   if(atX===undefined){
     var a=RND()*Math.PI*2, rad=Math.max(W,H)*0.62+RND()*170+50;
@@ -703,7 +704,7 @@ function spawnOne(type,atX,atY){
   } else { ex=atX; ey=atY; }
   ex=clamp(ex,28,WORLD-28); ey=clamp(ey,28,WORLD-28);
   var elite=(atX===undefined&&type!=="tank"&&time>85&&RND()<Math.min(0.14,0.04+time/3200));
-  var hp0=t.hps*hpS, r0=t.r, xp0=t.xp, dm0=t.dmg, sp0=t.sp*(1+Math.min(0.45,time*0.002));
+  var hp0=t.hps*hpS, r0=t.r, xp0=t.xp, dm0=t.dmg*(0.90+0.22*chIdx), sp0=t.sp*(1+Math.min(0.45,time*0.002));
   if(elite){ hp0*=1.65; r0*=1.14; xp0*=2; dm0*=1.12; sp0*=1.04; }
   enemies.push({type:type,ai:t.ai||"square",shape:t.shape,r:r0,x:ex,y:ey,
     hp:hp0,maxHp:hp0,
@@ -722,7 +723,7 @@ function spawnWave(){
 }
 function hurtEnemy(e,d){
   if(e.fade>0) e.fade=0;
-  e.ttl=TTL_FULL;
+  if(!e.isBoss) e.ttl=TTL_FULL;
   e.hp-=d; e.flash=0.10;
   spark(e.x,e.y,e.col,2);
   if(e.hp<=0) killEnemy(e);
@@ -735,7 +736,7 @@ function killEnemy(e){
   gainUlt(e.elite?8:4);
   checkBossReady();
   if(Lv("leech")>0) P.hp=Math.min(P.maxHp,P.hp+Lv("leech")*1.2);
-  gems.push({x:e.x,y:e.y,v:e.xp*(e.type==="tank"?2:1),r:e.elite?7:5,
+  gems.push({x:e.x,y:e.y,v:e.xp*(e.type==="tank"?2.8:1.8),r:e.elite?7:5,
     vx:(RND()-.5)*90,vy:(RND()-.5)*90,p:RND()*6.28});
   spark(e.x,e.y,e.col,e.elite?16:9);
   bursts.push({x:e.x,y:e.y,col:e.col,r:4,max:e.elite?62:38,maxLife:0.4,life:0.4,sp:280});
@@ -772,12 +773,14 @@ function manualAim(){
 }
 function pickTarget(){
   var best=null,bs=1e18;
+  var bossFocus=bossOn&&bossObj&&bossObj.fade<=0&&Math.hypot(bossObj.x-P.x,bossObj.y-P.y)<560;
   for(var i=0;i<enemies.length;i++){
     var e=enemies[i];
     if(e.fade>0) continue;
     var d=Math.hypot(e.x-P.x,e.y-P.y);
     if(d>880) continue;
     var sc=d*(e===aimTarget?0.72:1)+e.hp*0.55;
+    if(bossFocus) sc=e.isBoss?d*0.16:(d<112?d*0.34:d*1.9+e.hp*0.55);
     if(sc<bs){bs=sc;best=e;}
   }
   aimTarget=best;
@@ -1199,7 +1202,8 @@ function update(dt){
   updateChapterPlus(dt);
 
   spawnCd-=dt;
-  if(spawnCd<=0){ if(!bossOn) spawnWave(); spawnCd=Math.max(0.15,0.95-time*0.0045); }
+  var popCap=MOBILE?Math.min(52,22+Math.floor(time/11)):Math.min(70,28+Math.floor(time/9));
+  if(spawnCd<=0){ if(!bossOn&&enemies.length<popCap) spawnWave(); spawnCd=Math.max(0.34,0.95-time*0.0040); }
   var cap=MOBILE?Math.min(80,34+Math.floor(time/6)):Math.min(140,45+Math.floor(time/5));
   if(enemies.length>cap) enemies.length=cap;
 
@@ -1214,7 +1218,7 @@ function update(dt){
       e.rot+=e.spin*dt*0.35;
       continue;
     }
-    if(e.ttl>0){ e.ttl-=dt; if(e.ttl<=0) e.fade=FADE_T; }
+    if(e.ttl>0&&!e.isBoss){ e.ttl-=dt; if(e.ttl<=0) e.fade=FADE_T; }
     if(e.slowT>0)e.slowT-=dt;
     if(e.domCd>0)e.domCd-=dt;
     if(e.dashCd>0)e.dashCd-=dt;
@@ -1289,7 +1293,7 @@ function update(dt){
     }
   }
 
-  var homeTg=nearestEnemy();
+  var homeTg=(aimTarget&&aimTarget.fade<=0&&enemies.indexOf(aimTarget)>=0)?aimTarget:nearestEnemy();
   for(var b=bullets.length-1;b>=0;b--){
     var bl=bullets[b];
     bl.life-=dt; bl.px=bl.x; bl.py=bl.y;
@@ -1304,8 +1308,10 @@ function update(dt){
     for(var q=enemies.length-1;q>=0;q--){
       var en=enemies[q];
       if(Math.hypot(en.x-bl.x,en.y-bl.y)<en.r+bl.r){
+        if(bl.hit&&bl.hit.indexOf(en)>=0) continue;
         hurtEnemy(en,bl.dmg);
-        if(bl.pierce>0){bl.pierce--;} else {bullets.splice(b,1);}
+        if(bl.pierce>0){bl.pierce--;(bl.hit||(bl.hit=[])).push(en);}
+        else {bullets.splice(b,1);}
         break;
       }
     }
@@ -1751,7 +1757,7 @@ var dashCd=0,dashT=0,dashDir=0,dashFxAcc=0;
 var ultCharge=0,ULT_MAX=100,ultFx=[],ultFlash=0,ultFlashCol="#ffffff",ultLock=false;
 
 function dashCdMax(){return 2.5*charNow().dashCd;}
-function gainUlt(n){if(ultLock)return;ultCharge=Math.min(ULT_MAX,ultCharge+(n||0));}
+function gainUlt(n){if(ultLock)return;ultCharge=Math.min(ULT_MAX,ultCharge+(n||0)*(charNow().ug||1));}
 function inputDir(){
   var mx=0,my=0;
   if(keys["w"]||keys["arrowup"])my-=1;
@@ -2209,23 +2215,23 @@ xpNext=xpFor(1);
 
 // ================= 章节 · 涂装 · 进度存档 =================
 var CHAPTERS=[
-  {n:"一章",name:"苔光原野",en:"MOSSLIGHT FIELDS",boss:"苔石巨像",bossHp:760,need:55,bossAt:80,lvMin:4,grace:30,hpMul:1.00,
+  {n:"一章",name:"苔光原野",en:"MOSSLIGHT FIELDS",boss:"苔石巨像",bossHp:1200,need:55,bossAt:80,lvMin:4,grace:30,hpMul:1.00,
    bg:["#04100b","#071810","#04090a"],grid:"rgba(61,220,132,0.07)",col:"#3ddc84",
    pool:[["square",.52],["runner",.74],["splitter",.88],["tank",1]],
    hint:"苔石巨像：震荡环 + 召唤苔卫",reward:{w:"flask",s:"venom",c:"moss"}},
-  {n:"二章",name:"腐沼低语",en:"MIREWHISPER",boss:"毒沼母体",bossHp:1180,need:70,bossAt:95,lvMin:6,grace:30,hpMul:1.22,
+  {n:"二章",name:"腐沼低语",en:"MIREWHISPER",boss:"毒沼母体",bossHp:2000,need:70,bossAt:95,lvMin:6,grace:30,hpMul:1.16,
    bg:["#08100a","#101706","#060b06"],grid:"rgba(142,247,168,0.07)",col:"#8ef7a8",
    pool:[["square",.40],["runner",.60],["splitter",.78],["spore",.90],["tank",1]],
    hint:"毒沼母体：铺毒池 + 八向毒弹",reward:{w:"spore",s:"rime",c:"mire"}},
-  {n:"三章",name:"霜蚀裂谷",en:"FROSTRIFT",boss:"霜牙",bossHp:1650,need:85,bossAt:110,lvMin:8,grace:35,hpMul:1.44,
+  {n:"三章",name:"霜蚀裂谷",en:"FROSTRIFT",boss:"霜牙",bossHp:2900,need:85,bossAt:110,lvMin:8,grace:35,hpMul:1.32,
    bg:["#040b13","#06141d","#040a10"],grid:"rgba(126,200,255,0.07)",col:"#7ec8ff",
    pool:[["shard",.30],["square",.52],["runner",.74],["splitter",.88],["tank",1]],
    hint:"霜牙：蓄力冲锋 + 冰环",reward:{w:"spike",s:"molten",c:"rime"}},
-  {n:"四章",name:"熔痕荒场",en:"EMBERWASTE",boss:"熔核",bossHp:2200,need:100,bossAt:125,lvMin:10,grace:35,hpMul:1.68,
+  {n:"四章",name:"熔痕荒场",en:"EMBERWASTE",boss:"熔核",bossHp:3900,need:100,bossAt:125,lvMin:10,grace:35,hpMul:1.48,
    bg:["#120704","#1b0a05","#0c0403"],grid:"rgba(255,154,95,0.07)",col:"#ff9a5f",
    pool:[["ember",.32],["square",.50],["runner",.70],["spore",.84],["tank",1]],
    hint:"熔核：陨石雨 + 近身熔岩",reward:{w:"slag",s:"void",c:"molten"}},
-  {n:"五章",name:"虚空回廊",en:"VOIDHALL",boss:"虚影",bossHp:2900,need:120,bossAt:140,lvMin:12,grace:40,hpMul:1.95,
+  {n:"五章",name:"虚空回廊",en:"VOIDHALL",boss:"虚影",bossHp:5000,need:120,bossAt:140,lvMin:12,grace:40,hpMul:1.64,
    bg:["#0a0414","#130720","#06030c"],grid:"rgba(167,139,250,0.08)",col:"#a78bfa",
    pool:[["wisp",.30],["shard",.50],["ember",.66],["square",.82],["tank",1]],
    hint:"虚影：瞬移 + 十字弹幕",reward:{w:"prism",s:"prism",c:"void"}}
@@ -2241,8 +2247,8 @@ var SKINS=[
 function findSkin(id){for(var i=0;i<SKINS.length;i++)if(SKINS[i].id===id)return SKINS[i];return SKINS[0];}
 var CHARS=[
   {id:"firefly",n:"萤火",role:"均衡",ult:"nova",ultName:"萤潮",dashKind:"spark",dashName:"闪跃",
-   hp:1.00,spd:1.00,dmg:1.00,rate:1.00,dashCd:1.00,col:"#3ddc84",
-   d:"标准机体。冲刺后短暂无敌；大招「萤潮」环形爆发并回复 20% 生命。",from:"初始"},
+   hp:1.00,spd:1.00,dmg:1.00,rate:1.00,dashCd:1.00,ug:1.35,col:"#3ddc84",
+   d:"标准机体。冲刺后短暂无敌；大招「萤潮」环形爆发并回复 20% 生命，充能快 35%。",from:"初始"},
   {id:"moss",n:"苔甲",role:"重装",ult:"root",ultName:"根域",dashKind:"root",dashName:"根行",
    hp:1.35,spd:0.92,dmg:1.00,rate:0.98,dashCd:0.92,col:"#6fe39a",
    d:"生命 +35%，移速 -8%。冲刺无敌更久；大招「根域」定身全场并持续绞杀。",from:"一章 BOSS"},
@@ -2597,7 +2603,7 @@ function spawnBoss(chIdx,mul,wave,reason){
   var ch=CHAPTERS[chIdx];
   var ang=P.aim+Math.PI*0.5;
   var bossDist=Math.min(430,Math.max(210,Math.min(W,H)*0.42));
-  var hp=Math.round(ch.bossHp*(mul||1));
+  var hp=Math.round(ch.bossHp*(endless?1:(1+0.06*Math.max(0,level-ch.lvMin)))*(mul||1));
   var b={type:"boss",isBoss:true,ch:chIdx,name:ch.boss,r:56,shape:"p8",
     x:clamp(P.x+Math.cos(ang)*bossDist,120,WORLD-120),
     y:clamp(P.y+Math.sin(ang)*bossDist,120,WORLD-120),
@@ -2629,7 +2635,9 @@ function bossCast(b,ch){
   if(idx===0){
     b.ct=3.2;
     eNovas.push({x:b.x,y:b.y,r0:26,max:236,dur:0.62,life:0.62,dmg:18,col:"#3ddc84"});
-    for(var i=0;i<2;i++) spawnOne("square",b.x+(RND()-.5)*90,b.y+(RND()-.5)*90);
+    var summonN=0;
+    for(var i=0;i<enemies.length;i++) if(!enemies[i].isBoss) summonN++;
+    for(var i=0;i<2&&summonN<6;i++,summonN++) spawnOne("square",b.x+(RND()-.5)*90,b.y+(RND()-.5)*90);
   } else if(idx===1){
     b.ct=3.1;
     for(var j=0;j<3;j++){
