@@ -411,9 +411,10 @@
     .lib{grid-template-columns:260px 1fr}
     .app-cols{grid-template-columns:1fr}
     .app-hero{height:300px}
-    .app-hero{height:auto;display:flex;flex-direction:column;justify-content:flex-end;padding-top:150px}
-    .app-hero .veil{background:linear-gradient(180deg,rgba(8,13,19,.1),rgba(8,13,19,.9) 58%)}
-    .app-copy{height:auto;max-width:none;padding:10px 20px 2px}
+    .app-hero{height:auto;display:block;padding-top:0;background:#0b1218}
+    .app-hero svg{position:absolute;top:0;left:0;width:100%;height:190px}
+    .app-hero .veil{background:linear-gradient(180deg,rgba(8,13,19,.05) 0%,rgba(8,13,19,.28) 46%,#0b1218 99%)}
+    .app-copy{height:auto;max-width:none;padding:202px 20px 2px}
     .buybox{position:relative;right:auto;bottom:auto;width:auto;margin:12px 20px 18px;background:rgba(9,15,22,.86)}
   }
   @media (max-width:860px){
@@ -428,7 +429,7 @@
     .lib{grid-template-columns:1fr}
     .lib-rail{position:static}
     .lib-list{max-height:240px}
-    .lib-hero{height:auto;min-height:200px;padding-top:104px}
+    .lib-hero{height:auto;min-height:0}
   }
   @media (max-width:640px){
     .clientbar{height:52px;gap:8px;padding:0 8px}
@@ -444,8 +445,8 @@
     .hero{height:300px}
     .hero-in{padding:18px}
     .hero-t{font-size:24px}
-    .app-hero{height:auto;min-height:210px;padding-top:118px}
-    .app-copy{padding:6px 14px 0}
+    .app-hero{height:auto;min-height:0}
+    .app-copy{padding:196px 14px 0}
     .app-title{font-size:23px}
     .grid,.grid.g5{grid-template-columns:repeat(2,1fr);gap:9px}
     .card-t{font-size:12px}
@@ -942,6 +943,7 @@ function banner(g){
   return s+'</svg>';
 }
 
+function heroArt(g){ return (window.innerWidth<=640) ? cover(g,{text:false}) : banner(g); }
 function cover(g,opt){
   opt=opt||{};
   var u=++__uid, h=hueOf(g), acc=hsl((h+18)%360,70,62);
@@ -1076,7 +1078,7 @@ function renderStore(){
     var html='<div class="hero-wrap"><div class="hero" id="hero">';
     slides.forEach(function(g,i){
       html+='<div class="hero-slide" data-slide="'+i+'" style="position:absolute;inset:0;'+(i===0?"":"display:none")+'">'+
-        '<div class="hero-art">'+banner(g)+'</div><div class="hero-veil"></div>'+
+        '<div class="hero-art">'+heroArt(g)+'</div><div class="hero-veil"></div>'+
         '<div class="hero-in">'+
           '<div class="eyebrow">本期推荐 · '+(g.src==="gh"?"合作作品":"网页即玩")+'</div>'+
           '<div class="hero-t">'+esc(g.title)+'</div>'+
@@ -1187,7 +1189,7 @@ function renderDetail(id){
   if(related.length<3) related=related.concat(GAMES.filter(function(x){ return x.id!==g.id && related.indexOf(x)<0; }).slice(0,3-related.length));
 
   var html='<div class="crumb"><a href="#/store">商店</a> › <a href="#/library">库</a> › '+esc(g.title)+'</div>';
-  html+='<div class="app-hero">'+banner(g)+'<div class="veil"></div><div class="app-copy">'+
+  html+='<div class="app-hero">'+heroArt(g)+'<div class="veil"></div><div class="app-copy">'+
     '<div class="eyebrow">'+esc(g.tag)+' · '+(g.src==="gh"?"来自 GHBQU 游戏厅":"本站作品")+'</div>'+
     '<div class="app-title">'+esc(g.title)+'</div><div class="app-en">'+esc(g.en)+'</div>'+
     '<div class="tagrow">'+g.tags.map(function(t){return '<span class="tg">'+esc(t)+'</span>';}).join("")+'</div>'+
@@ -1265,7 +1267,7 @@ function renderLibrary(){
 
   /* 选中作品 */
   var pt=PLAYTIME[sel.id]||0;
-  html+='<div class="app-hero lib-hero">'+banner(sel)+'<div class="veil"></div><div class="app-copy">'+
+  html+='<div class="app-hero lib-hero">'+heroArt(sel)+'<div class="veil"></div><div class="app-copy">'+
     '<div class="eyebrow">'+(INSTALLED[sel.id]?"已安装":"未安装")+' · '+esc(sel.tag)+'</div>'+
     '<div class="app-title" style="font-size:24px">'+esc(sel.title)+'</div>'+
     '<div class="hero-d" style="max-width:520px">'+esc(sel.desc)+'</div>'+
