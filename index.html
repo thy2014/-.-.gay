@@ -80,16 +80,16 @@
   .wrap{max-width:1440px;margin:0 auto}
 
   /* ---------- 精选 ---------- */
-  .hero{display:grid;grid-template-columns:1.9fr 1fr;gap:12px;margin-bottom:28px}
+  .hero{display:grid;grid-template-columns:1.9fr 1fr;gap:12px;margin-bottom:22px}
   .feat{
-    position:relative;border-radius:5px;overflow:hidden;cursor:pointer;min-height:330px;
+    position:relative;border-radius:5px;overflow:hidden;cursor:pointer;min-height:282px;
     background:#0e1721;box-shadow:0 1px 3px rgba(0,0,0,.45);transition:box-shadow .18s;
   }
   .feat:hover{box-shadow:0 0 0 1px rgba(102,192,244,.55),0 12px 34px rgba(0,0,0,.55)}
   .feat-art{position:absolute;inset:0;transition:transform .45s ease}
   .feat:hover .feat-art{transform:scale(1.035)}
   .feat-body{
-    position:relative;z-index:2;min-height:330px;display:flex;flex-direction:column;justify-content:flex-end;
+    position:relative;z-index:2;min-height:282px;display:flex;flex-direction:column;justify-content:flex-end;
     padding:26px 28px;
     background:linear-gradient(90deg,rgba(9,14,20,.95) 0%,rgba(9,14,20,.72) 46%,rgba(9,14,20,0) 84%);
   }
@@ -107,7 +107,7 @@
   }
   .btn-play:hover{background:linear-gradient(90deg,#8ac92b,#6aa321)}
   .side{display:grid;grid-template-rows:1fr 1fr;gap:12px}
-  .mini{position:relative;border-radius:5px;overflow:hidden;cursor:pointer;background:#0e1721;min-height:150px;transition:box-shadow .18s}
+  .mini{position:relative;border-radius:5px;overflow:hidden;cursor:pointer;background:#0e1721;min-height:128px;transition:box-shadow .18s}
   .mini:hover{box-shadow:0 0 0 1px rgba(102,192,244,.55),0 8px 24px rgba(0,0,0,.5)}
   .mini-title{
     position:absolute;left:14px;right:14px;bottom:12px;z-index:2;color:#fff;font-size:15px;font-weight:700;
@@ -135,6 +135,7 @@
   .shelf-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:13px}
   .shelf-head h2{font-size:15px;color:#fff;font-weight:600;letter-spacing:.6px;display:flex;align-items:center;gap:9px}
   .shelf-head h2::before{content:"";width:3px;height:15px;background:var(--blue);border-radius:1px}
+  .cnt{font-style:normal;font-size:11.5px;font-weight:400;letter-spacing:0;color:#9fb8c9;background:rgba(102,192,244,.1);border-radius:2px;padding:2px 7px;margin-left:2px}
   .chips{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
 
   .chip{
@@ -297,9 +298,13 @@
   .login-err{color:var(--danger);font-size:13px;min-height:18px;margin-top:10px}
 
   /* ================= 响应式 ================= */
+  @media (max-height:820px){
+    .feat, .feat-body{min-height:246px}
+    .hero{margin-bottom:18px}
+  }
   @media (max-width:980px){
     .hero{grid-template-columns:1fr;gap:10px}
-    .feat, .feat-body{min-height:260px}
+    .feat, .feat-body{min-height:236px}
     .side{grid-template-rows:none;grid-template-columns:1fr 1fr;gap:10px}
     .mini{min-height:120px}
     .feat-title{font-size:25px}
@@ -313,7 +318,7 @@
     .snav-in{padding:0 12px}
     .tab{padding:0 12px;font-size:12.5px}
     .main{padding:14px 12px 30px}
-    .feat, .feat-body{min-height:230px}
+    .feat, .feat-body{min-height:206px}
     .feat-body{padding:20px}
     .feat-title{font-size:22px}
     .feat-desc{-webkit-line-clamp:2}
@@ -371,7 +376,7 @@
       <section class="hero" id="hero"></section>
       <section>
         <div class="shelf-head">
-          <h2>全部游戏</h2>
+          <h2>全部游戏<em class="cnt" id="gameCount"></em></h2>
           <div class="chips" id="chips"></div>
         </div>
         <div class="games" id="games"></div>
@@ -473,18 +478,32 @@ var ACCOUNTS = {
 
 // ===== 默认游戏列表（页面内置兜底）=====
 var DEFAULT_GAMES = [
-  { id:"farm-story", title:"小农场物语", desc:"像素风农场生活模拟：种田、浇水、收获、钓鱼、做饭、商店与村民关系，四季与节日循环，支持键盘和触屏。", file:"games/farm-story.html", tag:"模拟经营" },
   { id:"roguelike", title:"萤原潮生", desc:"五章荒原肉鸽割草：倒计时+击杀/等级达标唤醒章末巨兽，逾期强行降临；冲刺与大招双技能，8 种敌人、6 名可解锁角色；五章全通解锁无限模式，BOSS 每 45 秒随机轮换。", file:"games/roguelike.html", tag:"肉鸽" },
+  { id:"farm-story", title:"小农场物语", desc:"像素风农场生活模拟：种田、浇水、收获、钓鱼、做饭、商店与村民关系，四季与节日循环，支持键盘和触屏。", file:"games/farm-story.html", tag:"模拟经营" },
   { id:"kart", title:"超级卡丁车 8", desc:"真 3D 卡丁车竞速：Three.js 程序化生成 4 杯赛 20 条赛道，8 名车手 AI 对战，漂移、道具与氮气板，键盘与触屏均可操作。", file:"games/super-kart-8/index.html", tag:"竞速" },
   { id:"earth-three-body", title:"ETO · 地球三体运动", desc:"三体主题策略游戏：三种信念、三条行动路线，在联合调查完成前推进你的派系目标。", file:"games/earth-three-body/index.html", tag:"策略" },
+  { id:"pawnshop", title:"村民当铺", desc:"我的世界题材的当铺经营游戏：看货、验品质、查来路，跟村民议价收货，看穿仿品与赃物，三天攒绿宝石。", file:"games/pawnshop.html", tag:"经营" },
+  { id:"deepspace-pawn", title:"深空当铺：可能是偷的", desc:"下层区当铺经营：外观查验、成色检测、来路核验，识破仿品、赃物与违禁品，跟各色客人议价收货，撑过三日试营业。", file:"games/deepspace-pawn.html", tag:"经营" },
+  { id:"mc-id-check", title:"请出示你的证件", desc:"我的世界题材的城关检查站：核对访客证件，按每日守则放行或拒绝，三天通关，失误三次被撤职。", file:"games/mc-id-check.html", tag:"证件" },
+  { id:"mcbonk", title:"MCBonk·青苔裂谷", desc:"我的世界题材的俯视动作肉鸽：挑一只苦力怕/骷髅/史莱姆/末影人，在三层台地上割草升级，五分钟内击败铁傀儡、监守者与凋零三位守卫。", file:"games/mcbonk.html", tag:"动作" },
+  { id:"geometry-survivor", title:"几何幸存者", desc:"CCW 的几何幸存者：控制几何图形在几何怪海中割草生存，越久越强。", file:"games/Geometry-Survivor.html", tag:"幸存者" },
+  { id:"2048", title:"2048", desc:"经典数字合成游戏：合并相同数字冲向 2048，支持键盘与触屏，高分自动保存。", file:"games/2048.html", tag:"益智" },
+  { id:"snake", title:"贪吃蛇", desc:"经典贪吃蛇：控制小蛇吃食物变长，别撞墙别咬自己，高分自动保存。", file:"games/snake.html", tag:"经典" },
+  { id:"breakout", title:"打砖块", desc:"移动挡板接住小球，把上方彩色砖块全部打光，球掉底扣命，共三关，支持键盘与触屏。", file:"games/breakout.html", tag:"益智" },
+  { id:"tetris", title:"俄罗斯方块", desc:"经典俄罗斯方块：移动旋转七种方块，一次消多行得高分，等级越高下落越快，带落点投影。", file:"games/tetris.html", tag:"益智" },
+  { id:"minesweeper", title:"扫雷", desc:"16×16 共 40 颗雷，数字提示周围雷数，首次点击安全，挖光安全格获胜，手机可切插旗模式。", file:"games/minesweeper.html", tag:"益智" },
+  { id:"memory", title:"记忆翻牌", desc:"8 对图案盖在牌面下，每次翻两张，相同配对、不同翻回，比拼步数与用时。", file:"games/memory.html", tag:"益智" },
+  { id:"shooter", title:"飞机大战", desc:"拖动战机自动开火，击落普通敌机与大型敌机，躲避敌弹与撞击，血量归零结束。", file:"games/shooter.html", tag:"射击" },
+  { id:"catch", title:"接金币", desc:"左右移动篮子接住金币和绿宝石，躲开炸弹，时间越久掉得越快。", file:"games/catch.html", tag:"休闲" },
+  { id:"sokoban", title:"推箱子", desc:"把木箱逐个推到发光目标点，只能推不能拉，共 12 关，支持撤销。", file:"games/sokoban.html", tag:"益智" },
+  { id:"whack", title:"打地鼠", desc:"30 秒内点打冒头的地鼠，金鼠高分、炸弹扣分，节奏越来越快。", file:"games/whack.html", tag:"休闲" },
+  { id:"slide", title:"数字华容道", desc:"4×4 滑块，把 1 到 15 按顺序排好、空格归右下，记录步数与用时。", file:"games/slide.html", tag:"益智" },
+  { id:"runner", title:"恐龙跑酷", desc:"恐龙自动奔跑，跳过仙人掌与翼龙，速度越来越快，最高分自动保存。", file:"games/runner.html", tag:"跑酷" },
+  { id:"terraria", title:"方块世界", desc:"泰拉瑞亚式 2D 开放世界：程序化生成矿洞与矿脉，挖掘放置、工具合成与熔炉冶炼，昼夜刷怪战斗，自动存档，支持手机。", file:"games/terraria.html", tag:"开放世界" },
   { id:"ip-please", title:"请出示你的 IP", desc:"Papers, Please 画风的像素剧情检查站：六天剧情、两个结局，拖拽证件审查旅客，揪出伪装者，每天自动存档，支持中英文。", file:"games/ip-please/index.html", tag:"剧情" },
   { id:"night-survivors", title:"暗夜幸存者", desc:"顶视角生存射击：只有一条命，敌人从四面涌来，每升一级从三个随机升级里挑一个，生存时间、击杀数和等级本地保存。", file:"games/night-survivors/index.html", tag:"幸存者" },
   { id:"paper-hero", title:"纸片勇者", desc:"手绘纸片风横版闯关：8 个关卡、两场 BOSS、限时挑战与双人竞速，角色全是手绘剪贴画，音乐音效由 WebAudio 实时合成。", file:"games/paper-hero/index.html", tag:"闯关" },
-  { id:"void-survivors", title:"深空幸存者", desc:"太空割草 Roguelite：无尽波次、11 种武器、3 个 Boss，四个角色各带闪避与大招，星尘和永久强化跨局保留。", file:"games/void-survivors/index.html", tag:"幸存者" },
-  { id:"deepspace-pawn", title:"深空当铺：可能是偷的", desc:"下层区当铺经营：外观查验、成色检测、来路核验，识破仿品、赃物与违禁品，跟各色客人议价收货，撑过三日试营业。", file:"games/deepspace-pawn.html", tag:"经营" },
-  { id:"terraria", title:"方块世界", desc:"泰拉瑞亚式 2D 开放世界：程序化生成矿洞与矿脉，挖掘放置、工具合成与熔炉冶炼，昼夜刷怪战斗，自动存档。", file:"games/terraria.html", tag:"开放世界" },
-  { id:"2048", title:"2048", desc:"经典数字合成游戏：合并相同数字冲向 2048，支持键盘与触屏，高分自动保存。", file:"games/2048.html", tag:"益智" },
-  { id:"snake", title:"贪吃蛇", desc:"经典贪吃蛇：控制小蛇吃食物变长，别撞墙别咬自己，高分自动保存。", file:"games/snake.html", tag:"经典" }
+  { id:"void-survivors", title:"深空幸存者", desc:"太空割草 Roguelite：无尽波次、11 种武器、3 个 Boss，四个角色各带闪避与大招，星尘和永久强化跨局保留。", file:"games/void-survivors/index.html", tag:"幸存者" }
 ];
 
 var SESSION_KEY = "gstation_session";
@@ -942,6 +961,8 @@ function renderGrid(){
   buildChips();
   var box=$("games"); if(!box) return;
   var arr=filtered(LAST);
+  var cnt=$("gameCount");
+  if(cnt) cnt.textContent = (VIEW.q.trim()||VIEW.tag!=="全部") ? (arr.length+" / "+LAST.length+" 款") : (LAST.length+" 款");
   box.innerHTML="";
   if(!arr.length){
     box.innerHTML='<div class="empty">没有匹配的游戏，换个关键词试试</div>';
