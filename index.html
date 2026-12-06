@@ -173,7 +173,15 @@
     font-size:12px;color:var(--muted);line-height:1.55;
     display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
   }
-  .empty{grid-column:1/-1;color:var(--muted);text-align:center;padding:60px 0;font-size:13.5px}
+  .empty{grid-column:1/-1;text-align:center;padding:54px 0 64px;color:var(--muted)}
+  .empty-ic{font-size:32px;line-height:1;opacity:.5;margin-bottom:14px}
+  .empty-t{font-size:15px;color:#cfe0ec;margin-bottom:8px}
+  .empty-s{font-size:12.5px;color:#7f95a8;margin-bottom:18px}
+  .empty-btn{
+    height:34px;padding:0 16px;border-radius:3px;border:1px solid rgba(102,192,244,.4);
+    background:rgba(102,192,244,.1);color:#bfe3fa;font-size:13px;font-family:inherit;cursor:pointer;
+  }
+  .empty-btn:hover{background:rgba(102,192,244,.2);color:#fff}
 
   .foot{background:var(--head);border-top:1px solid rgba(0,0,0,.45);color:#5f7486;font-size:12px;text-align:center;padding:12px 22px}
 
@@ -677,8 +685,6 @@ $("logoutBtn").addEventListener("click", function(){
   $("inUser").focus();
 });
 
-// 已登录直接进
-if(user){ enterSite(); }
 
 function enterSite(){
   $("loginMask").style.display = "none";
@@ -965,7 +971,19 @@ function renderGrid(){
   if(cnt) cnt.textContent = (VIEW.q.trim()||VIEW.tag!=="全部") ? (arr.length+" / "+LAST.length+" 款") : (LAST.length+" 款");
   box.innerHTML="";
   if(!arr.length){
-    box.innerHTML='<div class="empty">没有匹配的游戏，换个关键词试试</div>';
+    var kw=VIEW.q.trim();
+    var what=kw?('“'+esc(kw)+'”'):('「'+esc(VIEW.tag)+'」');
+    box.innerHTML=
+      '<div class="empty">'+
+        '<div class="empty-ic">⌕</div>'+
+        '<div class="empty-t">没有找到 '+what+' 相关的游戏</div>'+
+        '<div class="empty-s">游戏库共 '+LAST.length+' 款，换个关键词，或者清空搜索看全部</div>'+
+        '<button class="empty-btn" id="clearSearch">清空搜索</button>'+
+      '</div>';
+    var cb=$("clearSearch");
+    if(cb) cb.addEventListener("click", function(){
+      VIEW.q=""; VIEW.tag="全部"; $("q").value=""; renderGrid();
+    });
     return;
   }
   arr.forEach(function(g){
@@ -1050,6 +1068,9 @@ function autoScanGitHub(){
     })
     .catch(function(){});
 }
+
+// 已登录直接进（必须放在所有变量与函数初始化之后）
+if(user){ enterSite(); }
 </script>
 </body>
 </html>
