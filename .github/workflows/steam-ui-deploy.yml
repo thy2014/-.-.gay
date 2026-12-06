@@ -1,0 +1,31 @@
+name: steam-ui-deploy
+on:
+  push:
+    paths:
+      - .github/workflows/steam-ui-deploy.yml
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: download and verify
+        run: |
+          set -e
+          curl -L --fail --retry 3 --retry-delay 1 -o /tmp/ui.zip "https://aka.doubaocdn.com/s/Vts9av8WYh"
+          echo "9807e06316eea293f961cb66d095a5f9fe11fdd2f6d7ff21e829905224b6e81c  /tmp/ui.zip" | sha256sum -c -
+          rm -rf /tmp/ui && mkdir -p /tmp/ui
+          unzip -q /tmp/ui.zip -d /tmp/ui
+          echo "6596f9e01b2f35c9612993ab205f32ea45e722bd33e6e06804e4c2df6c38a6aa  /tmp/ui/index.html" | sha256sum -c -
+      - name: commit
+        run: |
+          set -e
+          cp /tmp/ui/index.html index.html
+          git config user.name "mobfit-bot"
+          git config user.email "mobfit-bot@users.noreply.github.com"
+          git add index.html
+          git commit -m "ui: steam-style blue theme"
+          git push
