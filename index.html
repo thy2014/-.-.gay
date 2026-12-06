@@ -215,7 +215,7 @@
   /* ================= 详情页 ================= */
   .app-hero{position:relative;height:330px;border-radius:4px;overflow:hidden;margin-bottom:16px;background:var(--deep)}
   .app-hero svg{position:absolute;inset:0;width:100%;height:100%}
-  .app-hero .veil{position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,13,19,.94),rgba(8,13,19,.55) 52%,rgba(8,13,19,.15))}
+  .app-hero .veil{position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,13,19,.9),rgba(8,13,19,.42) 55%,rgba(8,13,19,.08))}
   .app-copy{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding:24px 26px;max-width:620px}
   .app-title{font-size:29px;color:#fff;font-weight:700;line-height:1.15}
   .app-en{font-size:10px;letter-spacing:3px;color:#8fb3c9;margin-top:5px}
@@ -912,7 +912,7 @@ function banner(g){
       }
       return t;
     };
-    s+=tr(168,320,1.35,hsl(h,30,7))+tr(268,332,1.0,hsl(h,30,6))+tr(1080,326,1.2,hsl(h,30,6));
+    s+=tr(168,320,1.35,hsl(h,30,9))+tr(268,332,1.0,hsl(h,30,8))+tr(1080,326,1.2,hsl(h,30,8));
     for(var ff=0;ff<9;ff++){ s+='<circle cx="'+(430+ff*42)+'" cy="'+(210+(ff%3)*24)+'" r="2.2" fill="'+a2+'" opacity=".45"/>'; }
   }
   if(k==="maze"){
@@ -936,7 +936,7 @@ function banner(g){
     }
   }
   s+='<polygon points="700,0 810,0 520,360 410,360" fill="'+a2+'" opacity=".045"/>';
-  s+='<path d="M0 306 L170 246 L320 300 L470 236 L640 304 L820 250 L990 306 L1130 262 L1200 300 V360 H0Z" fill="'+hsl(h,36,8)+'" opacity=".9"/>';
+  s+='<path d="M0 306 L170 246 L320 300 L470 236 L640 304 L820 250 L990 306 L1130 262 L1200 300 V360 H0Z" fill="'+hsl(h,36,10)+'" opacity=".92"/>';
   s+='<path d="M0 334 L210 302 L400 334 L600 300 L800 336 L1010 304 L1200 332 V360 H0Z" fill="'+hsl(h,30,5)+'"/>';
   s+='<rect width="1200" height="360" fill="url(#vs'+u+')"/>';
   return s+'</svg>';
@@ -1443,7 +1443,7 @@ function play(g){
   veil.innerHTML='<div class="spin"></div><div>正在启动 '+esc(g.title)+' …</div><div style="font-size:11px;color:#5f7486">首次加载可能需要几秒</div>';
   $("player").appendChild(veil);
   $("plFrame").onload=function(){ if(!playingGame) return; var v=$("plVeil"); if(v) v.remove(); };
-  setTimeout(function(){ var v=$("plVeil"); if(v&&playingGame){ v.innerHTML='<div style="color:#8fb3c9">加载较慢 …</div><div style="font-size:11px;color:#5f7486">若一直空白，请点右上角「新窗口打开」</div>'; } },9000);
+  setTimeout(function(){ var v=$("plVeil"); if(v&&playingGame){ v.remove(); toast("加载较慢，若画面空白可点右上角「新窗口打开」"); } },9000);
   $("plFrame").src=u + (u.indexOf("?")>=0?"&":"?") + "user=" + encodeURIComponent(user||"guest");
   $("player").hidden=false;
   if($("plFrame").requestFullscreen && /Mobi|Android|iPhone/i.test(navigator.userAgent)){
