@@ -530,7 +530,7 @@
     <span class="sep">·</span>
     <span id="footHint">进度、时长与成就保存在本机浏览器</span>
     <span class="r">
-      <a href="https://github.com/GHBQU/game" target="_blank" rel="noopener">GHBQU 游戏厅 <svg class="ico" style="width:11px;height:11px;vertical-align:-1px"><use href="#i-ext"/></svg></a>
+      <a href="#/store?tab=new">全部作品</a>
       <a href="https://github.com/thy2014/-.-.gay" target="_blank" rel="noopener">本站仓库</a>
     </span>
   </footer>
@@ -684,7 +684,7 @@ function toast(msg){
 }
 
 /* ================================================================
-   游戏目录：本站 26 款 + GHBQU/game 11 款
+   游戏目录：本站自建 11 款（全部配插画）
 ================================================================ */
 var GH_BASE="https://ghbqu.github.io/game/games/";
 var GAMES=[
@@ -710,20 +710,6 @@ var GAMES=[
   desc:"我的世界题材城关检查站：核对访客证件，按每日守则放行或拒绝，三天通关，失误三次被撤职。"},
  {id:"geometry-survivor",title:"几何幸存者",en:"GEOMETRY SURVIVOR",tag:"幸存者",tags:["几何","割草","越久越强"],kind:"pixel",date:"2026-10-16",file:"games/Geometry-Survivor.html",art:"covers/geometry-survivor.jpg",
   desc:"控制几何图形在几何怪海里割草生存，越久越强。"},
- {id:"starfield-farm",title:"星野农庄",en:"STARFIELD FARM",tag:"休闲生活",tags:["农庄","自由建造","生活"],kind:"farm",hot:1,date:"2026-11-18",file:"https://ghbqu.github.io/game/games/starfield-farm/",src:"gh",art:"covers/starfield-farm.jpg",
-  desc:"把星星种回土里。从一片旧农场出发，慢慢过上自己喜欢的生活。"},
- {id:"starfield-story",title:"星野物语",en:"STARFIELD STORY",tag:"休闲生活",tags:["沙盒","像素","慢节奏"],kind:"farm",date:"2026-11-06",file:"https://ghbqu.github.io/game/games/starfield-story/",src:"gh",art:"covers/starfield-story.jpg",
-  desc:"星野系列的像素沙盒：在小镇上慢慢过日子，种地、钓鱼、和邻居说话。"},
- {id:"emberwatch",title:"余烬守望",en:"EMBERWATCH",tag:"生存挑战",tags:["提灯","怪潮","守夜"],kind:"forest",date:"2026-11-02",file:"https://ghbqu.github.io/game/games/emberwatch/",src:"gh",art:"covers/emberwatch.jpg",
-  desc:"提灯进入暮影森林，搭配技能抵御怪潮，守到黎明的第一束光。"},
- {id:"maze-echo",title:"迷渊回响",en:"MAZE ECHO",tag:"冒险闯关",tags:["3D 迷宫","机关","解谜"],kind:"maze",date:"2026-10-30",file:"https://ghbqu.github.io/game/games/maze-echo/",src:"gh",art:"covers/maze-echo.jpg",
-  desc:"3D 迷宫与机关：走廊会回响，墙后面有东西，自己去看。"},
- {id:"ipo-please",title:"请出示资金证明",en:"IPO, PLEASE",tag:"剧情模拟",tags:["检查站","黑色幽默","多结局"],kind:"office",date:"2026-10-28",file:"https://ghbqu.github.io/game/games/ipo-please/",src:"gh",art:"covers/ipo-please.jpg",
-  desc:"同一套检查站玩法的另一个角度：核对的不是护照，是资金证明。"},
- {id:"night-survivors-classic",title:"暗夜幸存者 · 初代",en:"NIGHT SURVIVORS CLASSIC",tag:"生存挑战",tags:["初代","更慢","更硬"],kind:"forest",date:"2026-10-26",file:"https://ghbqu.github.io/game/games/night-survivors-classic/",src:"gh",art:"covers/night-survivors-classic.jpg",
-  desc:"最初那一版：界面更旧，节奏更慢，怪也没那么多。"},
- {id:"60-seconds",title:"60 秒！重制版",en:"60 SECONDS!",tag:"下载专区",tags:["UOS ARM64","Android","下载"],kind:"office",date:"2026-10-14",file:"https://github.com/GHBQU/game/releases/tag/60-seconds-uos-arm64-v1",src:"gh",kind2:"download",art:"covers/60-seconds.jpg",
-  desc:"六十秒搜集物资，一家人躲进避难所。UOS ARM64 的 Android 兼容运行包，需要 Android 环境，未在实机验证。"},
 ];
 /* 修正下载类作品标记 */
 for(var _gi=0;_gi<GAMES.length;_gi++){ if(GAMES[_gi].kind2==="download") GAMES[_gi].download=true; }
@@ -1053,7 +1039,7 @@ function renderStore(){
   var wrap=document.createElement("div"); wrap.className="wrap";
 
   if(tab==="home"){
-    var feat=GAMES.filter(function(g){return g.id==="roguelike"||g.id==="starfield-farm"||g.id==="super-kart-8";});
+    var feat=GAMES.filter(function(g){return g.id==="roguelike"||g.id==="farm-story"||g.id==="super-kart-8";});
     var slides=feat.length?feat:GAMES.slice(0,3);
     var html='<div class="hero-wrap"><div class="hero" id="hero">';
     slides.forEach(function(g,i){
@@ -1080,7 +1066,7 @@ function renderStore(){
     GAMES.slice(0,4).forEach(function(g){
       html+='<div class="rail-item" data-id="'+g.id+'"><div class="rail-c">'+cover(g,{text:false})+artImg(g)+'</div><div class="rail-m"><div class="rail-t">'+esc(g.title)+'</div><div class="rail-s">'+esc(g.tag)+' · '+(INSTALLED[g.id]?"已安装":"未游玩")+'</div></div></div>';
     });
-    html+='</div><div class="rail-note"><b>这是一个网页客户端</b>安装、运行、游玩时长与成就都在这个窗口里。作品来自本站与 GHBQU 的公开仓库。</div></div></div>';
+    html+='</div><div class="rail-note"><b>这是一个网页客户端</b>安装、运行、游玩时长与成就都在这个窗口里。全部作品均为本站自建。</div></div></div>';
 
     /* 类型 */
     html+='<section class="section"><div class="section-head"><h2>按类型浏览</h2><em>GENRES</em></div><div class="genres">';
@@ -1170,7 +1156,7 @@ function renderDetail(id){
 
   var html='<div class="crumb"><a href="#/store">商店</a> › <a href="#/library">库</a> › '+esc(g.title)+'</div>';
   html+='<div class="app-hero">'+heroArt(g)+'<div class="veil"></div><div class="app-copy">'+
-    '<div class="eyebrow">'+esc(g.tag)+' · '+(g.src==="gh"?"来自 GHBQU 游戏厅":"本站作品")+'</div>'+
+    '<div class="eyebrow">'+esc(g.tag)+' · 本站作品</div>'+
     '<div class="app-title">'+esc(g.title)+'</div><div class="app-en">'+esc(g.en)+'</div>'+
     '<div class="tagrow">'+g.tags.map(function(t){return '<span class="tg">'+esc(t)+'</span>';}).join("")+'</div>'+
   '</div>';
@@ -1185,10 +1171,10 @@ function renderDetail(id){
   html+='<div class="app-cols"><div>';
   html+='<div class="panel"><h3>关于这款作品</h3><div class="about">'+esc(g.desc)+'</div></div>';
   html+='<div class="panel"><h3>作品信息</h3>'+
-    '<div class="metarow"><span>开发商</span><span>'+(g.src==="gh"?"GHBQU 游戏厅":"本站")+'</span></div>'+
+    '<div class="metarow"><span>开发商</span><span>本站</span></div>'+
     '<div class="metarow"><span>入库</span><span>'+esc(g.date||"")+'</span></div>'+
     '<div class="metarow"><span>类型</span><span>'+esc(g.tag)+'</span></div>'+
-    '<div class="metarow"><span>运行方式</span><span>'+(g.download?"外部下载":(g.src==="gh"?"远程网页":"本地网页"))+'</span></div>'+
+    '<div class="metarow"><span>运行方式</span><span>'+(g.download?"外部下载":"本地网页")+'</span></div>'+
     '<div class="metarow"><span>语言</span><span>中文</span></div></div>';
   if(related.length){
     html+='<div class="panel"><h3>相似作品</h3><div class="related">'+related.map(function(x){return cardHTML(x);}).join("")+'</div></div>';
@@ -1288,7 +1274,7 @@ function renderLibrary(){
 
 var NEWS=[
  {tag:"公告",t:"站点升级为客户端界面",date:"2026-12-06",d:"新增商店首页、作品详情、库、社区与个人页；安装、游玩时长、收藏与成就都记录在本机浏览器。"},
- {tag:"接入",t:"接入 GHBQU 游戏厅的 7 款作品",date:"2026-12-06",d:"星野农庄、星野物语、余烬守望、迷渊回响、请出示资金证明、暗夜幸存者·初代、60 秒！重制版。远程作品在播放器内直接运行。"},
+ {tag:"更新",t:"作品库精选为 11 款并全部配插图",date:"2026-12-10",d:"移除 15 款旧作与 7 款合作作品，保留 11 款自建作品，为每款绘制专属关键画面；商店、库、详情页统一使用插画。"},
  {tag:"更新",t:"《萤原潮生》平衡性调整",date:"2026-12-01",d:"修复 BOSS 战目标丢失、穿透弹重复结算；重标五章 BOSS 血量、刷怪上限与经验曲线，大招充能加快。"},
  {tag:"上新",t:"《小农场物语》上线",date:"2026-11-24",d:"像素农场生活：种田、浇水、收获、钓鱼、做饭、商店与村民关系，四季与节日循环。"}
 ];
@@ -1315,8 +1301,7 @@ function renderCommunity(){
   '</div><div>'+
     '<div class="panel"><h3>站点数据</h3>'+
       '<div class="metarow"><span>收录作品</span><span>'+GAMES.length+' 款</span></div>'+
-      '<div class="metarow"><span>本站自建</span><span>'+GAMES.filter(function(g){return g.src!=="gh";}).length+' 款</span></div>'+
-      '<div class="metarow"><span>接入 GHBQU</span><span>'+GAMES.filter(function(g){return g.src==="gh";}).length+' 款</span></div>'+
+      '<div class="metarow"><span>全部带插图</span><span>'+GAMES.length+' 款</span></div>'+
       '<div class="metarow"><span>你的已安装</span><span>'+Object.keys(INSTALLED).length+' 款</span></div>'+
     '</div>'+
     '<div class="panel"><h3>热门作品<span class="n">HOT</span></h3>'+hot+'</div>'+
