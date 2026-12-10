@@ -286,7 +286,7 @@ html[data-gs="mcbonk"] #menu .card{
   box-shadow:0 30px 80px rgba(0,0,0,.55);color:#1a1410;
 }
 html[data-gs="mcbonk"] #menu .kicker{color:var(--gs-red);letter-spacing:.28em}
-html[data-gs="mcbonk"] #menu h1{font-family:var(--gs-serif);font-weight:400;color:#1a1410;letter-spacing:.03em}
+html[data-gs="mcbonk"] #menu h1{font-family:var(--gs-serif);font-weight:400;color:#1a1410;letter-spacing:.03em;text-wrap:balance}
 html[data-gs="mcbonk"] #menu h1 em{color:var(--gs-red)}
 html[data-gs="mcbonk"] #menu .sub{color:#6f6355}
 html[data-gs="mcbonk"] #menu .keys{color:#6f6355}
