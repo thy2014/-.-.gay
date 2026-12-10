@@ -1,0 +1,36 @@
+name: deploy-paper-ui
+on:
+  push:
+    paths:
+      - '.github/workflows/deploy-paper-ui.yml'
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fetch package
+        run: |
+          set -e
+          curl -fL --retry 3 "https://aka.doubaocdn.com/s/iCxVQuaQNC" -o /tmp/pkg.zip
+          rm -rf /tmp/pkg && mkdir -p /tmp/pkg
+          unzip -q /tmp/pkg.zip -d /tmp/pkg
+          echo "f7997bba5158155ef98070b2090fd2270e69f60dbea25c964b30fcc0a65074f1  /tmp/pkg/index.html" | sha256sum -c -
+          echo "9ec016aac43b1c7023c211e241c8fb792ac63a78fadfbaa2cb39a860d44127f1  /tmp/pkg/games/gs-theme.css" | sha256sum -c -
+          test "$(ls /tmp/pkg/covers/*.jpg | wc -l)" -eq 11
+      - name: Commit
+        run: |
+          set -e
+          mkdir -p games covers
+          cp /tmp/pkg/index.html index.html
+          cp /tmp/pkg/games/gs-theme.css games/gs-theme.css
+          cp /tmp/pkg/covers/*.jpg covers/
+          git config user.name "mobfit-bot"
+          git config user.email "mobfit-bot@users.noreply.github.com"
+          git add index.html games/gs-theme.css covers
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "ui: paper screening room + unified game theme"
+          git push origin HEAD:main
