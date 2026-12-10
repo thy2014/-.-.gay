@@ -1,0 +1,34 @@
+name: deploy-index
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/deploy-index.yml'
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: download and verify
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://aka.doubaocdn.com/s/VmhHx9hquY" -o /tmp/pkg.zip
+          rm -rf /tmp/pkg && mkdir -p /tmp/pkg
+          unzip -o -q /tmp/pkg.zip -d /tmp/pkg
+          echo "0d32b6155288fe59cb46f47da9f3e8ccc34e78fb79bfa67e54a9fc0691fc87b1  /tmp/pkg/index.html" | sha256sum -c -
+          test $(ls /tmp/pkg/covers/*.jpg | wc -l) -eq 11
+          mkdir -p covers
+          cp /tmp/pkg/covers/*.jpg covers/
+          cp /tmp/pkg/index.html index.html
+      - name: commit and push
+        run: |
+          git config user.name "mobfit-bot"
+          git config user.email "mobfit-bot@users.noreply.github.com"
+          git add index.html covers
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "feat(site): drop the 7 GH titles, keep 11 in-house games"
+          git push origin HEAD:main
