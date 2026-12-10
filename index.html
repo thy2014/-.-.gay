@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#171a21">
+<link rel="preload" as="image" href="covers/roguelike.jpg">
 <title>游戏站 · 客户端</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23171a21'/%3E%3Cpath fill='%2366c0f4' d='M10 9h12a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4v-6a4 4 0 0 1 4-4z'/%3E%3Ccircle cx='12' cy='16' r='1.8' fill='%23171a21'/%3E%3Ccircle cx='20' cy='16' r='1.8' fill='%23171a21'/%3E%3C/svg%3E">
 <style>
@@ -921,7 +922,7 @@ function banner(g){
 
 function heroArt(g){ return ((window.innerWidth<=640) ? cover(g,{text:false}) : banner(g)) + artImg(g); }
 function artOf(g){ return g.art||("covers/"+g.id+".jpg"); }
-function artImg(g){ return '<img class="art-img" src="'+artOf(g)+'" alt="" loading="lazy" onerror="this.remove()">'; }
+function artImg(g){ return '<img class="art-img" src="'+artOf(g)+'" alt="" decoding="async" onerror="this.remove()">'; }
 function cover(g,opt){
   opt=opt||{};
   var u=++__uid, h=hueOf(g), acc=hsl((h+18)%360,70,62);
@@ -1031,7 +1032,7 @@ function cardHTML(g,opt){
   var inst=!!INSTALLED[g.id];
   var badge = opt.badge || (inst?"已安装":(g.hot?"编辑精选":""));
   return '<div class="card" data-id="'+g.id+'">'+
-    '<div class="card-art">'+cover(g)+artImg(g)+(badge?'<span class="badge'+(g.hot&&!inst?' hot':'')+'">'+esc(badge)+'</span>':'')+'</div>'+
+    '<div class="card-art">'+cover(g,{text:false})+artImg(g)+(badge?'<span class="badge'+(g.hot&&!inst?' hot':'')+'">'+esc(badge)+'</span>':'')+'</div>'+
     '<div class="card-info">'+
       '<div class="card-t">'+esc(g.title)+'</div>'+
       '<div class="card-s"><span>'+esc(g.tag)+'</span><i>·</i><span>'+esc(inst?("已玩 "+fmtShort(PLAYTIME[g.id]||0)):"网页即玩")+'</span></div>'+
