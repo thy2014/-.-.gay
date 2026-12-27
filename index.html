@@ -703,6 +703,8 @@ input{font:inherit}
    数据
    ============================================================ */
 var GAMES=[
+ {id:"frostline-zero",title:"霜线零区",en:"FROSTLINE ZERO",tag:"生存射击",tags:["离线单机","人机队友","密码游玩"],date:"2026-12-27",file:"games/frostline-zero.html",art:"covers/frostline-zero.jpg",lock:true,
+  desc:"俯视角末日生存射击：合作、全域混战、小队对抗、纯粹 PvP、生化感染、灾变挑战、大逃杀与绝地战场八大模式全部离线可玩，进局自动配 3 名人机队友，疾跑自动触发，灾变强化存本机。"},
  {id:"roguelike",title:"萤原潮生",en:"FIREFLY TIDE",tag:"肉鸽",tags:["割草","五章","BOSS 战"],date:"2026-12-01",file:"games/roguelike.html",art:"covers/roguelike.jpg",
   desc:"五章荒原肉鸽割草：倒计时与击杀数达标唤醒章末巨兽，逾期强行降临。冲刺与大招双技能，8 种敌人、6 名可解锁角色，五章全通后进入无限模式。"},
  {id:"farm-story",title:"小农场物语",en:"LITTLE FARM STORY",tag:"模拟经营",tags:["种田","四季","像素"],date:"2026-11-24",file:"games/farm-story.html",art:"covers/farm-story.jpg",
@@ -848,7 +850,7 @@ function acctHTML(){
 function plateHTML(g,idx){
   var n=("0"+(idx+1)).slice(-2);
   return '<a class="plate" href="#/app/'+g.id+'">'+
-    '<div class="ph"><img src="'+art(g)+'" alt="'+esc(g.title)+'" loading="eager" decoding="async"><span class="no">'+n+'</span><span class="tagline">'+esc(g.tag)+'</span></div>'+
+    '<div class="ph"><img src="'+art(g)+'" alt="'+esc(g.title)+'" loading="eager" decoding="async"><span class="no">'+n+'</span><span class="tagline">'+(g.lock?'🔒 ':'')+esc(g.tag)+'</span></div>'+
     '<h3>'+esc(g.title)+'</h3>'+
     '<div class="meta"><span>'+esc(g.tag)+'</span><i></i><span>'+g.date.slice(0,4)+'</span>'+(SHELF[g.id]?'<i></i><span style="color:var(--teal)">在架</span>':'')+'</div>'+
   '</a>';
@@ -877,9 +879,9 @@ function secHead(cn,en,more){
 function viewWorks(){
   var f=GAMES[0], six=GAMES.slice(1,7);
   var h='';
-  h+='<section class="mast"><h1>十一件作品，<br>一间<em>游戏厅</em>。</h1>'+
-     '<div class="lede"><p>不卖票，不排队。十一件自建网页游戏：割草、种田、赛车、三体、当铺，按自己的节奏慢慢逛。</p><div class="rule"></div>'+
-     '<div class="meta"><span>本期 · 二〇二六 冬</span><span>11 件 · 全部免费</span></div></div></section>';
+  h+='<section class="mast"><h1>十二件作品，<br>一间<em>游戏厅</em>。</h1>'+
+     '<div class="lede"><p>不卖票，不排队。十二件自建网页游戏：割草、种田、赛车、三体、射击、当铺，按自己的节奏慢慢逛。</p><div class="rule"></div>'+
+     '<div class="meta"><span>本期 · 二〇二六 冬</span><span>12 件 · 全部免费</span></div></div></section>';
   h+='<section class="feature">'+
      '<a class="frame" href="#/app/'+f.id+'"><img src="'+art(f)+'" alt="'+esc(f.title)+'"><span class="corner">主陈列 · NO.01</span></a>'+
      '<div class="cap"><div class="no">NO. 01 · 主陈列</div><h2>'+esc(f.title)+'</h2><p>'+esc(f.desc)+'</p>'+
@@ -906,6 +908,7 @@ function viewApp(){
      '<div class="tags">'+g.tags.map(function(t){return '<span>'+esc(t)+'</span>';}).join("")+'</div>'+
      '<div class="facts">'+
        '<div class="f"><span>类型</span><span>'+esc(g.tag)+'</span></div>'+
+       (g.lock?'<div class="f"><span>进入</span><span>需游玩密码</span></div>':'') +
        '<div class="f"><span>加入</span><span>'+g.date+'</span></div>'+
        '<div class="f"><span>运行</span><span>本地网页 · 免安装</span></div>'+
        '<div class="f"><span>时长</span><span>'+(PLAYTIME[g.id]?fmtTime(PLAYTIME[g.id]):"还没开始")+'</span></div>'+
@@ -965,6 +968,7 @@ function viewShelf(){
    页面：日志
    ============================================================ */
 var NEWS=[
+  {tag:"上新",t:"《霜线零区》上线（密码游玩）",date:"2026-12-27",d:"俯视角末日生存射击：八大模式全部离线可玩，自动匹配人机队友，灾变强化改为本机存档；进入需输入游玩密码。"},
   {tag:"改版",t:"界面重做：从客户端到陈列馆",date:"2026-12-10",d:"去掉仿制外壳，改为纸本目录式的浏览：主陈列、图版与总目录，全部作品重配关键画面。"},
   {tag:"更新",t:"作品库精选为 11 款",date:"2026-12-10",d:"移除旧作与合作作品，保留 11 款自建作品，逐件重新绘制封面。"},
   {tag:"平衡",t:"《萤原潮生》平衡性调整",date:"2026-12-01",d:"修复 BOSS 战目标丢失、穿透弹重复结算；重标 BOSS 血量、刷怪上限与经验曲线。"},
