@@ -538,76 +538,108 @@ else{W.addEventListener("load",arm,false);}
 </head>
 <body>
 <style id="play-lock-style">
-  #play-lock{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;
-    background:radial-gradient(120% 90% at 50% 0%,#1b2a33 0%,#0b1218 52%,#05080b 100%);
-    color:#e8eef0;font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif;
-    padding:24px;box-sizing:border-box;transition:opacity .4s ease,visibility .4s ease;overflow:hidden}
+  #play-lock{position:fixed;inset:0;z-index:2147483647;background:#05080b;transition:opacity .4s ease,visibility .4s ease}
   #play-lock.gone{opacity:0;visibility:hidden;pointer-events:none}
-  #play-lock::before{content:"";position:absolute;inset:0;
-    background:
-      repeating-linear-gradient(0deg,rgba(255,255,255,.028) 0 1px,transparent 1px 3px),
-      radial-gradient(circle at 18% 82%,rgba(255,138,76,.16),transparent 42%),
-      radial-gradient(circle at 82% 16%,rgba(96,208,255,.14),transparent 46%);
-    pointer-events:none}
-  #play-lock .pl-card{position:relative;width:min(430px,100%);padding:34px 30px 26px;border-radius:14px;
-    background:linear-gradient(180deg,rgba(18,28,36,.94),rgba(10,16,22,.96));
-    border:1px solid rgba(140,205,230,.22);
-    box-shadow:0 30px 90px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.03) inset;
-    text-align:center}
-  #play-lock .pl-tag{font-size:11px;letter-spacing:.28em;color:#77b7cc;text-transform:uppercase;margin-bottom:10px}
-  #play-lock h1{margin:0 0 8px;font-size:34px;letter-spacing:.14em;font-weight:800;
-    background:linear-gradient(180deg,#fff,#9fd2e6 70%,#5f9cb5);-webkit-background-clip:text;background-clip:text;color:transparent}
-  #play-lock .pl-desc{margin:0 0 20px;font-size:13.5px;line-height:1.7;color:#9fb3bd}
-  #play-lock .pl-form{display:flex;gap:8px}
-  #play-lock input{flex:1;min-width:0;height:44px;padding:0 14px;border-radius:9px;border:1px solid rgba(140,205,230,.3);
-    background:rgba(5,10,14,.85);color:#eaf4f7;font-size:15px;outline:none;letter-spacing:.06em}
-  #play-lock input:focus{border-color:#7fd0ea;box-shadow:0 0 0 3px rgba(127,208,234,.16)}
-  #play-lock button{height:44px;padding:0 18px;border:0;border-radius:9px;cursor:pointer;font-size:14.5px;font-weight:700;
-    color:#04121a;background:linear-gradient(180deg,#a8e4f5,#63b9d6);white-space:nowrap;transition:filter .15s}
-  #play-lock button:hover{filter:brightness(1.08)}
-  #play-lock .pl-err{min-height:18px;margin:10px 0 0;font-size:12.5px;color:#ff8f7a}
-  #play-lock .pl-tip{margin:6px 0 0;font-size:11.5px;color:#65798a;line-height:1.6}
-  #play-lock.shake .pl-card{animation:plshake .34s}
-  @keyframes plshake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+  #play-lock iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#05080b}
 </style>
-<div id="play-lock" role="dialog" aria-modal="true" aria-labelledby="pl-title">
-  <div class="pl-card">
-    <div class="pl-tag">FROSTLINE ZERO · 游玩验证</div>
-    <h1 id="pl-title">霜线零区</h1>
-    <p class="pl-desc">本游戏设有游玩密码，输入正确密码后才能进入。</p>
-    <form class="pl-form" autocomplete="off">
-      <input id="pl-input" type="password" inputmode="text" placeholder="输入游玩密码" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="游玩密码">
-      <button type="submit">进入游戏</button>
-    </form>
-    <p class="pl-err" id="pl-err" aria-live="polite"></p>
-    <p class="pl-tip">验证通过后本设备会记住，下次无需重复输入。</p>
-  </div>
-</div>
+<div id="play-lock" role="dialog" aria-modal="true" aria-label="霜线零区 游玩验证"></div>
 <script id="play-lock-script">
 (function () {
   // ===== 游玩密码：改这里即可（本文件内搜索 PLAY_PASSWORD） =====
-  var PLAY_PASSWORD = "frost2026";
-  var STORE_KEY = "frostline_zero_unlock_v1";
+  var PLAY_PASSWORD = "thy20141005";
+  var STORE_KEY = "frostline_zero_unlock_v2";
   var lock = document.getElementById("play-lock");
-  var form = lock.querySelector(".pl-form");
-  var input = document.getElementById("pl-input");
-  var err = document.getElementById("pl-err");
+  if (!lock) return;
   var unlocked = false;
   try { unlocked = localStorage.getItem(STORE_KEY) === "1"; } catch (e) {}
   if (unlocked) { lock.remove(); return; }
-  function block(e) { if (e.target === input) return; e.stopImmediatePropagation(); e.preventDefault(); }
+
+  var GATE_CSS = [
+    'html,body{margin:0;padding:0;height:100%;overflow:hidden}',
+    'body{display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;',
+    'background:radial-gradient(120% 90% at 50% 0%,#1b2a33 0%,#0b1218 52%,#05080b 100%);',
+    'color:#e8eef0;font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif;',
+    '-webkit-font-smoothing:antialiased}',
+    'body::before{content:"";position:fixed;inset:0;pointer-events:none;',
+    'background:repeating-linear-gradient(0deg,rgba(255,255,255,.028) 0 1px,transparent 1px 3px),',
+    'radial-gradient(circle at 18% 82%,rgba(255,138,76,.16),transparent 42%),',
+    'radial-gradient(circle at 82% 16%,rgba(96,208,255,.14),transparent 46%)}',
+    '.pl-card{position:relative;width:min(430px,100%);padding:34px 30px 26px;border-radius:14px;',
+    'background:linear-gradient(180deg,rgba(18,28,36,.94),rgba(10,16,22,.96));',
+    'border:1px solid rgba(140,205,230,.22);',
+    'box-shadow:0 30px 90px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.03) inset;text-align:center}',
+    '.pl-tag{font-size:11px;letter-spacing:.28em;color:#77b7cc;text-transform:uppercase;margin-bottom:10px}',
+    'h1{margin:0 0 8px;font-size:34px;letter-spacing:.14em;font-weight:800;',
+    'background:linear-gradient(180deg,#fff,#9fd2e6 70%,#5f9cb5);-webkit-background-clip:text;background-clip:text;color:transparent}',
+    '.pl-desc{margin:0 0 20px;font-size:13.5px;line-height:1.7;color:#9fb3bd}',
+    '.pl-form{display:flex;gap:8px}',
+    'input{flex:1;min-width:0;height:44px;padding:0 14px;border-radius:9px;border:1px solid rgba(140,205,230,.3);',
+    'background:rgba(5,10,14,.85);color:#eaf4f7;font-size:15px;outline:none;letter-spacing:.06em;',
+    '-webkit-user-select:text;user-select:text;-webkit-appearance:none;appearance:none}',
+    'input:focus{border-color:#7fd0ea;box-shadow:0 0 0 3px rgba(127,208,234,.16)}',
+    'button{height:44px;padding:0 18px;border:0;border-radius:9px;cursor:pointer;font-size:14.5px;font-weight:700;',
+    'color:#04121a;background:linear-gradient(180deg,#a8e4f5,#63b9d6);white-space:nowrap;transition:filter .15s}',
+    'button:hover{filter:brightness(1.08)}',
+    '.pl-err{min-height:18px;margin:10px 0 0;font-size:12.5px;color:#ff8f7a}',
+    '.pl-tip{margin:6px 0 0;font-size:11.5px;color:#65798a;line-height:1.6}',
+    '.pl-card.shake{animation:plshake .34s}',
+    '@keyframes plshake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}'
+  ].join('');
+
+  var GATE_HTML = '<!doctype html><html><head><meta charset="utf-8"><title>游玩验证</title><style>' + GATE_CSS + '</style></head><body>' +
+    '<div class="pl-card" id="pl-card">' +
+      '<div class="pl-tag">FROSTLINE ZERO · 游玩验证</div>' +
+      '<h1 id="pl-title">霜线零区</h1>' +
+      '<p class="pl-desc">本游戏设有游玩密码，输入正确密码后才能进入。</p>' +
+      '<form class="pl-form" id="pl-form" autocomplete="off">' +
+        '<input id="pl-input" type="password" placeholder="输入游玩密码" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="游玩密码">' +
+        '<button type="submit" id="pl-btn">进入游戏</button>' +
+      '</form>' +
+      '<p class="pl-err" id="pl-err" aria-live="polite"></p>' +
+      '<p class="pl-tip">验证通过后本设备会记住，下次无需重复输入。</p>' +
+    '</div>' +
+  '</body></html>';
+
+  var frame = document.createElement("iframe");
+  frame.id = "pl-frame";
+  frame.setAttribute("title", "游玩验证");
+  lock.appendChild(frame);
+  var doc = frame.contentDocument;
+  doc.open(); doc.write(GATE_HTML); doc.close();
+  var input = doc.getElementById("pl-input");
+  var err = doc.getElementById("pl-err");
+  var form = doc.getElementById("pl-form");
+  var card = doc.getElementById("pl-card");
+
+  // 屏蔽发往游戏本体的输入；来自验证 iframe 的事件由它自己的文档处理，不受游戏监听器影响
+  function block(e) {
+    var t = e.target;
+    if (t === frame || t === lock) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+  }
   ["keydown","keyup","keypress","mousedown","mouseup","pointerdown","pointerup","wheel","touchstart","touchend","contextmenu","dblclick"].forEach(function (t) {
     window.addEventListener(t, block, true);
     document.addEventListener(t, block, true);
   });
+
+  function focusInput() {
+    try {
+      if (document.activeElement !== frame) frame.focus();
+      var d = frame.contentDocument;
+      if (d && d.activeElement !== input) input.focus();
+    } catch (e) {}
+  }
+
   function unlock() {
     unlocked = true;
     try { localStorage.setItem(STORE_KEY, "1"); } catch (e) {}
+    clearInterval(keep);
     lock.classList.add("gone");
     setTimeout(function () { if (lock && lock.parentNode) lock.parentNode.removeChild(lock); }, 460);
     var cv = document.getElementById("canvas");
     if (cv && cv.focus) { try { cv.focus(); } catch (e) {} }
   }
+
   form.addEventListener("submit", function (ev) {
     ev.preventDefault();
     var v = (input.value || "").trim();
@@ -615,9 +647,11 @@ else{W.addEventListener("load",arm,false);}
     err.textContent = v ? "密码不正确，请再试一次" : "请输入游玩密码";
     input.value = "";
     try { input.focus(); } catch (e) {}
-    lock.classList.remove("shake"); void lock.offsetWidth; lock.classList.add("shake");
+    card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
   });
-  setTimeout(function () { try { input.focus(); } catch (e) {} }, 80);
+
+  var keep = setInterval(focusInput, 400);
+  setTimeout(focusInput, 60); setTimeout(focusInput, 400); setTimeout(focusInput, 1200);
 })();
 </script>
   <div id="stage">
