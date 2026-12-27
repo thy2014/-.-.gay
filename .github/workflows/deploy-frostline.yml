@@ -13,24 +13,43 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-      - name: Download and verify
+          fetch-depth: 0
+      - name: Download
         run: |
-          set -euo pipefail
-          curl -fsSL -m 240 -o /tmp/frostline.html "https://aka.doubaocdn.com/s/29BCzRVWyg"
+          set +e
+          {
+            echo "== date: $(date -u)"
+            curl -sSL --retry 3 --retry-all-errors --retry-delay 2 --connect-timeout 15 -o /tmp/frostline.html -w "frostline http=%{http_code} size=%{size_download} time=%{time_total}\n" "https://aka.doubaocdn.com/s/29BCzRVWyg"
+            echo "curl exit=$?"
+            sha256sum /tmp/frostline.html
+            curl -sSL --retry 3 --retry-all-errors --retry-delay 2 --connect-timeout 15 -o /tmp/cover.jpg -w "cover http=%{http_code} size=%{size_download}\n" "https://aka.doubaocdn.com/s/KrZMVfVOu3"
+            sha256sum /tmp/cover.jpg
+            curl -sSL --retry 3 --retry-all-errors --retry-delay 2 --connect-timeout 15 -o /tmp/index.html -w "index http=%{http_code} size=%{size_download}\n" "https://aka.doubaocdn.com/s/3Aq6bgPQHY"
+            sha256sum /tmp/index.html
+          } > /tmp/diag.txt 2>&1
+          cat /tmp/diag.txt
+      - name: Verify and stage
+        run: |
+          set -e
           echo "decbe7493e18d1b348f209d3ab859085d59c180f2b7002247d549d89291127a0  /tmp/frostline.html" | sha256sum -c -
-          curl -fsSL -m 90 -o /tmp/cover.jpg "https://aka.doubaocdn.com/s/KrZMVfVOu3"
           echo "79fa88832d8204f2b03f5f503f261b600297469d56fbf2be502d11ff77cf9957  /tmp/cover.jpg" | sha256sum -c -
-          curl -fsSL -m 90 -o /tmp/index.html "https://aka.doubaocdn.com/s/3Aq6bgPQHY"
           echo "b2cd41f38f5072af4b2bdf4825abdb33a439f46001a4c18d42c7108cfd5a840a  /tmp/index.html" | sha256sum -c -
+          mkdir -p games covers
           cp /tmp/frostline.html games/frostline-zero.html
           cp /tmp/cover.jpg covers/frostline-zero.jpg
           cp /tmp/index.html index.html
-      - name: Commit and push
-        run: |
-          set -euo pipefail
           git config user.name "mobfit-bot"
           git config user.email "mobfit-bot@users.noreply.github.com"
           git add games/frostline-zero.html covers/frostline-zero.jpg index.html
           if git diff --cached --quiet; then echo "no changes"; exit 0; fi
           git commit -m "feat(games): add 霜线零区 (frostline-zero) with play-password gate"
           git push origin HEAD:main
+      - name: Report failure
+        if: failure()
+        run: |
+          cp /tmp/diag.txt ci-frostline-diag.txt 2>/dev/null || echo "no diag" > ci-frostline-diag.txt
+          git config user.name "mobfit-bot"
+          git config user.email "mobfit-bot@users.noreply.github.com"
+          git add ci-frostline-diag.txt
+          git commit -m "ci: frostline deploy diagnostics" || true
+          git push origin HEAD:main || true
