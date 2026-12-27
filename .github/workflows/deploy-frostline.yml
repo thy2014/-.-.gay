@@ -1,0 +1,36 @@
+name: deploy-frostline
+on:
+  push:
+    paths:
+      - '.github/workflows/deploy-frostline.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download and verify
+        run: |
+          set -euo pipefail
+          curl -fsSL -m 240 -o /tmp/frostline.html "https://aka.doubaocdn.com/s/29BCzRVWyg"
+          echo "decbe7493e18d1b348f209d3ab859085d59c180f2b7002247d549d89291127a0  /tmp/frostline.html" | sha256sum -c -
+          curl -fsSL -m 90 -o /tmp/cover.jpg "https://aka.doubaocdn.com/s/KrZMVfVOu3"
+          echo "79fa88832d8204f2b03f5f503f261b600297469d56fbf2be502d11ff77cf9957  /tmp/cover.jpg" | sha256sum -c -
+          curl -fsSL -m 90 -o /tmp/index.html "https://aka.doubaocdn.com/s/3Aq6bgPQHY"
+          echo "b2cd41f38f5072af4b2bdf4825abdb33a439f46001a4c18d42c7108cfd5a840a  /tmp/index.html" | sha256sum -c -
+          cp /tmp/frostline.html games/frostline-zero.html
+          cp /tmp/cover.jpg covers/frostline-zero.jpg
+          cp /tmp/index.html index.html
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "mobfit-bot"
+          git config user.email "mobfit-bot@users.noreply.github.com"
+          git add games/frostline-zero.html covers/frostline-zero.jpg index.html
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "feat(games): add 霜线零区 (frostline-zero) with play-password gate"
+          git push origin HEAD:main
