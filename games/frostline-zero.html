@@ -617,7 +617,8 @@ else{W.addEventListener("load",arm,false);}
     if (t === frame || t === lock) return;
     e.stopImmediatePropagation(); e.preventDefault();
   }
-  ["keydown","keyup","keypress","mousedown","mouseup","pointerdown","pointerup","wheel","touchstart","touchend","contextmenu","dblclick"].forEach(function (t) {
+  var BLOCK_EVENTS = ["keydown","keyup","keypress","mousedown","mouseup","pointerdown","pointerup","wheel","touchstart","touchend","contextmenu","dblclick"];
+  BLOCK_EVENTS.forEach(function (t) {
     window.addEventListener(t, block, true);
     document.addEventListener(t, block, true);
   });
@@ -634,6 +635,10 @@ else{W.addEventListener("load",arm,false);}
     unlocked = true;
     try { localStorage.setItem(STORE_KEY, "1"); } catch (e) {}
     clearInterval(keep);
+    BLOCK_EVENTS.forEach(function (t) {
+      window.removeEventListener(t, block, true);
+      document.removeEventListener(t, block, true);
+    });
     lock.classList.add("gone");
     setTimeout(function () { if (lock && lock.parentNode) lock.parentNode.removeChild(lock); }, 460);
     var cv = document.getElementById("canvas");
